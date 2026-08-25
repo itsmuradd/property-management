@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Property Management System | Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <i class="fa-solid fa-building-user brand-icon"></i>
+        <div class="brand-text">
+          <h2>PropManager</h2>
+          <span>Property & Lease Hub</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-link active" data-tab="dashboard">
+          <i class="fa-solid fa-chart-pie"></i> Dashboard
+        </button>
+        <button class="nav-link" data-tab="properties">
+          <i class="fa-solid fa-city"></i> Properties
+        </button>
+        <button class="nav-link" data-tab="tenants">
+          <i class="fa-solid fa-users"></i> Tenants
+        </button>
+        <button class="nav-link" data-tab="leases">
+          <i class="fa-solid fa-file-contract"></i> Leases
+        </button>
+        <button class="nav-link" data-tab="payments">
+          <i class="fa-solid fa-receipt"></i> Payments
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="db-badge">
+          <span class="status-dot"></span> MySQL Connected
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Banner -->
+      <header class="top-header">
+        <div>
+          <h1 id="page-title">Dashboard Overview</h1>
+          <p id="page-subtitle">Manage properties, tenants, rental leases and payments</p>
+        </div>
+        <div class="header-actions">
+          <button id="btn-quick-add" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Add Property
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB 1: DASHBOARD OVERVIEW -->
+      <section id="tab-dashboard" class="tab-page active">
+        <div class="metrics-grid">
+          <div class="metric-card blue">
+            <div class="metric-icon"><i class="fa-solid fa-building"></i></div>
+            <div class="metric-info">
+              <span class="metric-title">Total Properties</span>
+              <h3 id="stat-total-properties">0</h3>
+            </div>
+          </div>
+
+          <div class="metric-card green">
+            <div class="metric-icon"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="metric-info">
+              <span class="metric-title">Available Properties</span>
+              <h3 id="stat-available-properties">0</h3>
+            </div>
+          </div>
+
+          <div class="metric-card orange">
+            <div class="metric-icon"><i class="fa-solid fa-key"></i></div>
+            <div class="metric-info">
+              <span class="metric-title">Rented Properties</span>
+              <h3 id="stat-rented-properties">0</h3>
+            </div>
+          </div>
+
+          <div class="metric-card purple">
+            <div class="metric-icon"><i class="fa-solid fa-user-group"></i></div>
+            <div class="metric-info">
+              <span class="metric-title">Registered Tenants</span>
+              <h3 id="stat-total-tenants">0</h3>
+            </div>
+          </div>
+
+          <div class="metric-card pink">
+            <div class="metric-icon"><i class="fa-solid fa-file-signature"></i></div>
+            <div class="metric-info">
+              <span class="metric-title">Active Leases</span>
+              <h3 id="stat-active-leases">0</h3>
+            </div>
+          </div>
+
+          <div class="metric-card emerald">
+            <div class="metric-icon"><i class="fa-solid fa-wallet"></i></div>
+            <div class="metric-info">
+              <span class="metric-title">Total Revenue</span>
+              <h3 id="stat-total-revenue">$0.00</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activities / Quick Overview -->
+        <div class="dashboard-tables-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-city"></i> Property Overview</h3>
+              <button class="btn btn-sm btn-secondary" onclick="switchTab('properties')">View All</button>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table" id="dash-properties-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Rent</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-receipt"></i> Recent Payments</h3>
+              <button class="btn btn-sm btn-secondary" onclick="switchTab('payments')">View All</button>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table" id="dash-payments-table">
+                <thead>
+                  <tr>
+                    <th>Lease Info</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PROPERTIES MANAGEMENT -->
+      <section id="tab-properties" class="tab-page">
+        <div class="card">
+          <div class="card-header">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass search-icon"></i>
+              <input type="text" id="search-properties" placeholder="Search properties by name, address, owner...">
+            </div>
+            <button class="btn btn-primary" onclick="openPropertyModal()"><i class="fa-solid fa-plus"></i> Add Property</button>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Property Name</th>
+                  <th>Address</th>
+                  <th>Type</th>
+                  <th>Monthly Rent</th>
+                  <th>Status</th>
+                  <th>Owner</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-properties"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TENANTS MANAGEMENT -->
+      <section id="tab-tenants" class="tab-page">
+        <div class="card">
+          <div class="card-header">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass search-icon"></i>
+              <input type="text" id="search-tenants" placeholder="Search tenants by name, email, phone, ID...">
+            </div>
+            <button class="btn btn-primary" onclick="openTenantModal()"><i class="fa-solid fa-user-plus"></i> Add Tenant</button>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Full Name</th>
+                  <th>Phone</th>
+                  <th>Email</th>
+                  <th>Address</th>
+                  <th>National ID</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-tenants"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LEASE MANAGEMENT -->
+      <section id="tab-leases" class="tab-page">
+        <div class="card">
+          <div class="card-header">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass search-icon"></i>
+              <input type="text" id="search-leases" placeholder="Search leases by property or tenant...">
+            </div>
+            <button class="btn btn-primary" onclick="openLeaseModal()"><i class="fa-solid fa-file-circle-plus"></i> New Lease</button>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Lease ID</th>
+                  <th>Property</th>
+                  <th>Tenant</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                  <th>Rent ($)</th>
+                  <th>Deposit ($)</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-leases"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PAYMENT MANAGEMENT -->
+      <section id="tab-payments" class="tab-page">
+        <div class="card">
+          <div class="card-header">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass search-icon"></i>
+              <input type="text" id="search-payments" placeholder="Search payment transactions...">
+            </div>
+            <button class="btn btn-primary" onclick="openPaymentModal()"><i class="fa-solid fa-money-bill-transfer"></i> Record Payment</button>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Lease Details</th>
+                  <th>Amount ($)</th>
+                  <th>Payment Date</th>
+                  <th>Method</th>
+                  <th>Status</th>
+                  <th>Description</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-payments"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <!-- Property Modal -->
+  <div id="modal-property" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-property-title">Add New Property</h3>
+        <button class="btn-close" onclick="closeModal('modal-property')">&times;</button>
+      </div>
+      <form id="form-property">
+        <input type="hidden" id="prop-id">
+        <div class="form-group">
+          <label>Property Name *</label>
+          <input type="text" id="prop-name" required placeholder="e.g. Grand View Apartment 4B">
+        </div>
+        <div class="form-group">
+          <label>Address *</label>
+          <input type="text" id="prop-address" required placeholder="e.g. 102 University Avenue">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Property Type *</label>
+            <select id="prop-type" required>
+              <option value="APARTMENT">Apartment</option>
+              <option value="HOUSE">House</option>
+              <option value="OFFICE">Office</option>
+              <option value="SHOP">Shop</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Monthly Rent ($) *</label>
+            <input type="number" step="0.01" id="prop-rent" required placeholder="1200.00">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Property Status *</label>
+          <div class="radio-group">
+            <label><input type="radio" name="prop-status" value="AVAILABLE" checked> Available</label>
+            <label><input type="radio" name="prop-status" value="RENTED"> Rented</label>
+            <label><input type="radio" name="prop-status" value="MAINTENANCE"> Maintenance</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Owner Name *</label>
+          <input type="text" id="prop-owner" required placeholder="e.g. Robert Sterling">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-property')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Property</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tenant Modal -->
+  <div id="modal-tenant" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-tenant-title">Add New Tenant</h3>
+        <button class="btn-close" onclick="closeModal('modal-tenant')">&times;</button>
+      </div>
+      <form id="form-tenant">
+        <input type="hidden" id="tenant-id">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="tenant-name" required placeholder="e.g. Alexander Wright">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone Number *</label>
+            <input type="text" id="tenant-phone" required placeholder="+1-555-0192">
+          </div>
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" id="tenant-email" required placeholder="alex@example.com">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Address *</label>
+          <input type="text" id="tenant-address" required placeholder="102 University Avenue">
+        </div>
+        <div class="form-group">
+          <label>National ID / Identification Number *</label>
+          <input type="text" id="tenant-idnum" required placeholder="NID-987654321">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-tenant')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Tenant</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lease Modal -->
+  <div id="modal-lease" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-lease-title">Create Lease Agreement</h3>
+        <button class="btn-close" onclick="closeModal('modal-lease')">&times;</button>
+      </div>
+      <form id="form-lease">
+        <input type="hidden" id="lease-id">
+        <div class="form-group">
+          <label>Property *</label>
+          <select id="lease-prop" required></select>
+        </div>
+        <div class="form-group">
+          <label>Tenant *</label>
+          <select id="lease-tenant" required></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Start Date (Date Picker) *</label>
+            <input type="date" id="lease-start" required>
+          </div>
+          <div class="form-group">
+            <label>End Date (Date Picker) *</label>
+            <input type="date" id="lease-end" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Monthly Rent ($) *</label>
+            <input type="number" step="0.01" id="lease-rent" required placeholder="1200.00">
+          </div>
+          <div class="form-group">
+            <label>Security Deposit ($) *</label>
+            <input type="number" step="0.01" id="lease-deposit" required placeholder="2400.00">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Lease Status *</label>
+          <select id="lease-status" required>
+            <option value="ACTIVE">Active</option>
+            <option value="EXPIRED">Expired</option>
+            <option value="TERMINATED">Terminated</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-lease')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Lease</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Payment Modal -->
+  <div id="modal-payment" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-payment-title">Record Rent Payment</h3>
+        <button class="btn-close" onclick="closeModal('modal-payment')">&times;</button>
+      </div>
+      <form id="form-payment">
+        <input type="hidden" id="pay-id">
+        <div class="form-group">
+          <label>Lease Agreement *</label>
+          <select id="pay-lease" required></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Payment Amount ($) *</label>
+            <input type="number" step="0.01" id="pay-amount" required placeholder="1200.00">
+          </div>
+          <div class="form-group">
+            <label>Payment Date (Date Picker) *</label>
+            <input type="date" id="pay-date" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Payment Method *</label>
+          <select id="pay-method" required>
+            <option value="CASH">Cash</option>
+            <option value="BANK_TRANSFER">Bank Transfer</option>
+            <option value="MOBILE_BANKING">Mobile Banking</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Payment Status *</label>
+          <div class="radio-group">
+            <label><input type="radio" name="pay-status" value="PAID" checked> Paid</label>
+            <label><input type="radio" name="pay-status" value="PENDING"> Pending</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description / Notes</label>
+          <input type="text" id="pay-desc" placeholder="e.g. Monthly Rent for January">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-payment')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
